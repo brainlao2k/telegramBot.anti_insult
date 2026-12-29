@@ -2,7 +2,7 @@ import telebot
 import os
 from dotenv import load_dotenv
 from better_profanity import profanity
-from flask import Flask , request , abord
+from flask import Flask , request , abort
 
 app = Flask(__name__)
 
