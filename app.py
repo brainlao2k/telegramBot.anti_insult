@@ -2,10 +2,13 @@ import telebot
 import os
 from dotenv import load_dotenv
 from better_profanity import profanity
-#import asyncio
+from flask import Flask , request , abord
+
+app = Flask(__name__)
 
 load_dotenv()
 bot_api = os.getenv("API_TOKEN")
+WEBHOOK_SECRET = os.getenv("WEBHOOK_SECRET")
 
 bot = telebot.TeleBot(bot_api)
 
@@ -37,5 +40,24 @@ def text_verify(message):
           except telebot.apihelper.ApiTelegramException as e:
             print(e)
           break
-bot.infinity_polling()
+
+
+@app.route("/api/webhook", methods=["POST"])
+def webhook():
+
+    secret = request.headers.get(
+        "X-Telegram-Bot-Api-Secret-Token"
+    )
+
+    if secret != WEBHOOK_SECRET:
+        abort(403)
+
+    update = request.get_json()
+
+    bot.process_new_updates([
+        telebot.types.Update.de_json(update)
+    ])
+
+    return "OK", 200
+
 
